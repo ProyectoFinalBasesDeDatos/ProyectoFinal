@@ -1,0 +1,5 @@
+-- Carga hecha con DBeaver: clic derecho en staging.carpetas > Import Data > CSV.
+-- Archivo: data/<da_carpetas-de-investigacion-pgj-cdmx>
+-- Delimitador ",", encabezado arriba, UTF-8, NULL value mark = NA.
+-- Destino: tabla existente staging.carpetas (19 columnas).
+-- Resultado: 808871 filas.
