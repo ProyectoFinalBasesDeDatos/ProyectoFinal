@@ -1,5 +1,6 @@
 /*
  03_carga.sql — Carga del CSV a staging.carpetas
+NOTA: Correr una sola vez sobre staging.carpetas vacía
 
  Fuente: https://datos.cdmx.gob.mx/dataset/carpetas-de-investigacion-pgj-cdmx
  Archivo: da_carpetas-de-investigacion-pgj-cdmx_4.csv (808,871 filas, 19 columnas).
