@@ -1,3 +1,4 @@
+-- Etapa 2: verificación de la limpieza
 -- verificación de limpieza
 -- Comprueba que limpio.carpetas quedó como limpio tras las decisiones de 05_limpieza.sql.
 
