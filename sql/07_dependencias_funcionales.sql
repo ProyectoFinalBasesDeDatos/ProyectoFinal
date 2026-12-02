@@ -1,3 +1,4 @@
+-- Etapa 3: dependencias funcionales
 -- dependencias funcionales
 -- 1. delito -> categoria_delito
 select count(*) as valores_x_que_violan
