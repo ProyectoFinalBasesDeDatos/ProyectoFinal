@@ -1,3 +1,4 @@
+-- Etapa 3: descomposición sin pérdida
 /*
  11_descomposicion.sql — Descomposicion sin perdida de limpio.carpetas (Etapa 3, Paso 5)
 
