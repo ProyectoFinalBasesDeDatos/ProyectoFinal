@@ -1,3 +1,4 @@
+-- Etapa 2: carga del CSV a staging
 /*
  03_carga.sql — Carga del CSV a staging.carpetas
 NOTA: Correr una sola vez sobre staging.carpetas vacía
