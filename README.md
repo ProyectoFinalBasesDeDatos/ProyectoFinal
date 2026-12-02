@@ -74,8 +74,6 @@ Las columnas del CSV llegan con nombres sin la letra ñ (por ejemplo `ao_hechos`
 .
 ├── README.md
 ├── data/                     el CSV original (no se sube a git)
-├── scripts/
-│   └── cargar_csv.py                                     carga el CSV desde Python (alternativa a 03)
 ├── sql/
 │   ├── 01_crear_base.sql                                 crea la base
 │   ├── 02_staging.sql                                    esquema staging
@@ -105,7 +103,7 @@ Las columnas del CSV llegan con nombres sin la letra ñ (por ejemplo `ao_hechos`
 Requisitos: PostgreSQL 16 (o similar), un cliente SQL (DBeaver o `psql`) y Python 3.9 o superior para la API.
 
 1. Crear la base de datos y el esquema `staging` (`sql/01_crear_base.sql` y `sql/02_staging.sql`) y descargar el CSV del portal.
-2. Cargar el CSV en `staging.carpetas` con `sql/03_carga.sql` (poniendo la ruta del CSV de la máquina local), o con `scripts/cargar_csv.py` si no se tiene `psql`.
+2. Cargar el CSV en `staging.carpetas` con `sql/03_carga.sql` (poniendo la ruta del CSV de la máquina local).
 3. Ejecutar el resto de los scripts de `sql/` en orden numérico (`sql/04_exploracion.sql` a `sql/14_analisis.sql`).
 4. Los scripts `sql/05_limpieza.sql`, `sql/13_esquema_final.sql` y `sql/14_analisis.sql` se pueden volver a correr completos: borran y reconstruyen sus objetos. `staging.carpetas` nunca se modifica.
 5. Para la API, ver la [Etapa 5](#7-etapa-5-api-rest-con-fastapi).
@@ -132,7 +130,6 @@ Esquemas de la base de datos:
 | `sql/04_exploracion.sql` | Análisis exploratorio de los datos crudos: fechas, nulos, coordenadas, duplicados e inconsistencias. |
 | `sql/05_limpieza.sql` | Construye `limpio.carpetas` aplicando las decisiones de limpieza en un solo `INSERT ... SELECT`. |
 | `sql/06_verificacion_limpieza.sql` | Comprueba que la tabla limpia quedó como dicen las decisiones de limpieza. |
-| `scripts/cargar_csv.py` | Carga el CSV en `staging.carpetas` desde Python; sirve cuando no se tiene `psql`. |
 
 ### Pasos de la carga
 
