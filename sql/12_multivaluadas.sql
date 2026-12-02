@@ -1,3 +1,4 @@
+-- Etapa 3: multivaluadas, 4NF y 5NF
 -- =====================================================================
 -- DEPENDENCIAS MULTIVALUADAS Y 4NF
 -- Teorema de Fagin (lamina, Teorema 9.6): X ->> Y se cumple si y solo si
