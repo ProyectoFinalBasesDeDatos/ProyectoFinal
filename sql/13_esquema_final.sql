@@ -1,3 +1,4 @@
+-- Etapa 3: esquema final normalizado
 -- =====================================================================
 -- ESQUEMA FINAL (Etapa 3, Paso 7)
 -- Crea las cuatro tablas normalizadas del Paso 5 (en 4NF segun el Paso 6)
