@@ -1,3 +1,4 @@
+-- Etapa 3: axiomas de Armstrong
 /*AXIOMAS DE ARMSTRONG: COMPROBACION DE DF DERIVADAS
 
 Segun el Teorema 8.2.11 (Abiteboul, Hull y Vianu, 1995), las reglas FD1 (reflexividad),
