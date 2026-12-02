@@ -1,3 +1,4 @@
+-- Etapa 3: clausura y claves candidatas
 /*
  09_claves.sql
 
