@@ -1,3 +1,4 @@
+-- Etapa 2: limpieza de staging a limpio.carpetas
 --limpieza
 /* Con base al sql 04 y lo que arrojaron las consultas anteriores
  * Se eliminaran 198 filas sin fecha del hecho. En ellas ao_hechos, mes_hechos, FechaHecho y HoraHecho son NULL a la vez. 
