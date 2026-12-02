@@ -1,3 +1,4 @@
+-- Etapa 3: formas normales y anomalías
 /* sql 10 formas_normales.sql — Formas normales y anomalias de limpio.carpetas 
 
  Segun la Definicion 11.2.11 (3NF) y la Definicion 11.2.1 (BCNF) de Abiteboul,
