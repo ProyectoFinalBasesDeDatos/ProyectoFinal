@@ -1,3 +1,4 @@
+-- Etapa 4: análisis (11 consultas)
 /*
 +==============================================================================+
 |  14_analisis.sql  -  Etapa 4: analisis de resultados                         |
