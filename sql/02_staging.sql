@@ -1,3 +1,4 @@
+-- Etapa 2: crea staging y carga datos
 CREATE TABLE staging.carpetas (
     ao_hechos text,
     mes_hechos text,
