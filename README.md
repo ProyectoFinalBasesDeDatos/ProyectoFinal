@@ -75,8 +75,8 @@ Las columnas del CSV llegan con nombres sin la letra ñ (por ejemplo `ao_hechos`
 ├── README.md
 ├── data/                     el CSV original (no se sube a git)
 ├── sql/
-│   ├── 01_crear_base.sql                                 crea la base
-│   ├── 02_staging.sql                                    esquema staging
+│   ├── 01_crear_base.sql                                 crea la base y el esquema staging
+│   ├── 02_staging.sql                                    tabla staging.carpetas
 │   ├── 03_carga.sql                                      carga del CSV
 │   ├── 04_exploracion.sql                                exploración de los datos crudos
 │   ├── 05_limpieza.sql                                   construye limpio.carpetas
@@ -93,6 +93,7 @@ Las columnas del CSV llegan con nombres sin la letra ñ (por ejemplo `ao_hechos`
 │   ├── main.py               API REST (FastAPI)
 │   └── requirements.txt      dependencias de Python
 └── docs/
+    ├── Etapa2_Limpieza.pdf
     ├── Etapa3_Normalizacion.pdf
     ├── Etapa4_Analisis.pdf
     └── esquema_normalizado.png
@@ -102,7 +103,7 @@ Las columnas del CSV llegan con nombres sin la letra ñ (por ejemplo `ao_hechos`
 
 Requisitos: PostgreSQL 16 (o similar), un cliente SQL (DBeaver o `psql`) y Python 3.9 o superior para la API.
 
-1. Crear la base de datos y el esquema `staging` (`sql/01_crear_base.sql` y `sql/02_staging.sql`) y descargar el CSV del portal.
+1. Crear la base de datos y el esquema `staging` (`sql/01_crear_base.sql`), crear la tabla `staging.carpetas` (`sql/02_staging.sql`) y descargar el CSV del portal.
 2. Cargar el CSV en `staging.carpetas` con `sql/03_carga.sql` (poniendo la ruta del CSV de la máquina local).
 3. Ejecutar el resto de los scripts de `sql/` en orden numérico (`sql/04_exploracion.sql` a `sql/14_analisis.sql`).
 4. Los scripts `sql/05_limpieza.sql`, `sql/13_esquema_final.sql` y `sql/14_analisis.sql` se pueden volver a correr completos: borran y reconstruyen sus objetos. `staging.carpetas` nunca se modifica.
@@ -120,12 +121,14 @@ Esquemas de la base de datos:
 
 ## 4. Etapa 2: limpieza y carga
 
+El documento completo de esta etapa, con el criterio, la consulta, el resultado y la conclusión de cada paso, está en [`docs/Etapa2_Limpieza.pdf`](docs/Etapa2_Limpieza.pdf).
+
 ### Scripts
 
 | Script | Qué hace |
 | --- | --- |
-| `sql/01_crear_base.sql` | Crea la base de datos del proyecto. |
-| `sql/02_staging.sql` | Crea el esquema `staging` y la tabla `staging.carpetas` con las 19 columnas como texto. |
+| `sql/01_crear_base.sql` | Crea la base de datos `proyecto_fgj` y el esquema `staging`. |
+| `sql/02_staging.sql` | Crea la tabla `staging.carpetas` con las 19 columnas como texto. |
 | `sql/03_carga.sql` | Carga el CSV en `staging.carpetas` con `COPY`. |
 | `sql/04_exploracion.sql` | Análisis exploratorio de los datos crudos: fechas, nulos, coordenadas, duplicados e inconsistencias. |
 | `sql/05_limpieza.sql` | Construye `limpio.carpetas` aplicando las decisiones de limpieza en un solo `INSERT ... SELECT`. |
@@ -133,7 +136,7 @@ Esquemas de la base de datos:
 
 ### Pasos de la carga
 
-1. Se crea la base y el esquema `staging` con la tabla `staging.carpetas`, con las 19 columnas del CSV como texto, para que la carga no falle por tipos.
+1. Se crea la base y el esquema `staging` (script 01) y la tabla `staging.carpetas` con las 19 columnas del CSV como texto (script 02), para que la carga no falle por tipos.
 2. Se carga el CSV con `COPY ... (FORMAT csv, HEADER true, NULL 'NA')`: así `'NA'` se convierte en `NULL` desde la carga.
 3. Se comprueba que `staging.carpetas` tenga las 808,871 filas del CSV.
 4. La limpieza ocurre en un solo `INSERT ... SELECT` que construye `limpio.carpetas` con los tipos correctos (fechas, horas, números) y le agrega la llave `id_carpeta`.
@@ -144,14 +147,13 @@ Se hizo con consultas SQL sobre `staging.carpetas` (`sql/04_exploracion.sql`).
 
 | Punto | Resultado |
 | --- | --- |
-| **Atributos con valores únicos** | Ninguna de las 19 columnas tiene un valor distinto en cada fila (la que más tiene es `latitud`, con 614,001 valores distintos). Por eso se agrega una llave sustituta, `id_carpeta`. |
-| **Rango de fechas** | Fecha de apertura: del 2016-01-01 al 2019-06-30. Fecha del hecho: del 1906-06-02 al 2019-06-30. |
-| **Estadísticas numéricas** | Sin contar los ceros, la latitud va de 9.4865 a 19.6115 (promedio 19.3885) y la longitud de -99.3428 a -98.9226 (promedio -99.1375). El valor mínimo de latitud es un error de captura (una fila). |
-| **Duplicados categóricos** | No hay variantes del mismo nombre: pasar a mayúsculas y quitar espacios deja el mismo número de valores en `delito` (274), `fiscalia` (34) y `colonia_datos` (1,723). Cada delito pertenece a una sola categoría. No hay filas duplicadas en las 19 columnas. |
-| **Columnas redundantes** | `ao_hechos` y `mes_hechos` salen de `fechahecho` (0 discrepancias), y `ao_inicio` y `mes_inicio`, de `fechainicio` (0 discrepancias). En Gustavo A. Madero, `municipio_hechos` repite la alcaldía (80,097 filas). `colonia_datos` y `fgj_colonia_registro` son distintas en la mayoría de las filas donde existen ambas (611,339 de 774,093). Se conservan y la redundancia se resuelve en la normalización. |
+| **Cobertura por año** | Las filas se cuentan por `ao_inicio` (2016 a 2019) y suman 808,871 de 808,871: ninguna fila queda sin año de apertura. 2019 es el único año incompleto y solo llega hasta junio. |
+| **Duplicados y llave** | No hay filas duplicadas en las 19 columnas (0 grupos repetidos). El dataset no trae un identificador, por eso se agrega una llave sustituta, `id_carpeta`. |
+| **Coordenadas** | `longitud` y `latitud` marcan el dato faltante con `0` (31,335 filas). De ellas, 8,659 tienen municipio y no alcaldía, 19,783 alcaldía y no municipio y 2,893 las dos. Ninguna tiene `colonia_datos` y solo 81 tienen `fgj_colonia_registro`, así que no se pueden imputar. Entre las coordenadas distintas de 0, una fila queda fuera de la ciudad (latitud 9.4865, en Azcapotzalco), un error de captura. |
+| **Columnas redundantes** | El año de `ao_hechos` coincide con el de `fechahecho` y el de `ao_inicio` con el de `fechainicio` (0 discrepancias). En Gustavo A. Madero, `municipio_hechos` repite la alcaldía (80,097 filas). Se conservan y la redundancia se resuelve en la normalización. |
 | **Distribución categórica** | 16 categorías: "Delito de bajo impacto" tiene 633,851 filas (78.4 %), "Hecho no delictivo" 53,112 y "Robo de vehículo con y sin violencia" 42,699. 16 alcaldías: Cuauhtémoc (131,397), Iztapalapa (119,926) y Gustavo A. Madero (80,097) son las de más carpetas. |
 | **Valores nulos** | Ver la tabla siguiente. Latitud y longitud no traen `NULL`, traen `0` cuando falta el dato (31,335 filas). |
-| **Inconsistencias** | 198 filas sin fecha ni hora del hecho; 91 filas con fecha del hecho posterior a la de apertura; 31,335 filas con coordenadas en 0; 1 fila con latitud fuera de la ciudad; fechas de hecho muy antiguas (1906); hechos en municipios fuera de la Ciudad de México. |
+| **Inconsistencias** | 198 filas sin año, mes, fecha ni hora del hecho; 91 filas con fecha del hecho posterior a la de apertura; 31,335 filas con coordenadas en 0; 1 fila con latitud fuera de la ciudad; hechos con años muy antiguos (hasta 1906); hechos en municipios fuera de la Ciudad de México. Todos los valores se pueden convertir a hora, número y entero. |
 
 Valores nulos por columna en `staging.carpetas` (808,871 filas):
 
