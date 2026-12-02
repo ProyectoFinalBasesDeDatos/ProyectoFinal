@@ -1,3 +1,4 @@
+-- Etapa 2: exploración de staging.carpetas
 -- exploracion de datos
 
 -- ver cantidad de datos registrados por a;o
